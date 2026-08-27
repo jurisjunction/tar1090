@@ -27,7 +27,7 @@ fr24feed  (FlightRadar24 feeder)
     |
     `-- local status page on 127.0.0.1:8754
 
-tar1090 (this fork, after installation)
+tar1090 (this fork, installed and running)
     `-- reads /run/dump1090-mutability/aircraft.json
 ```
 
@@ -40,6 +40,8 @@ tar1090 (this fork, after installation)
 | `fr24feed` | `8754` | FR24 feeder status page |
 | `flightmap` | `8090` | First-pass custom map server |
 | `fr24proxy` | `8091` | Proxy that adds a map link to the FR24 page |
+| `tar1090` | systemd service | Compresses decoder JSON for the map |
+| `lighttpd` | `80`, `8504` | Serves tar1090 at `/tar1090/` and on its own port |
 | Tailscale HTTPS | `443` | Private access for Dad |
 
 ## Existing custom app
@@ -69,12 +71,12 @@ The custom app is not the source of truth for future development and is not curr
 - Keep the existing `dump1090-mutability` decoder and FR24 feeder unchanged.
 - Point tar1090 at the decoder with `/run/dump1090-mutability tar1090` in `/etc/default/tar1090_instances`.
 - Install/test the fork from the local checkout with `sudo ./install.sh test`.
-- First pass should be available at `/tar1090/`, leaving the current FR24 root and custom map as fallbacks.
-- Tailscale should eventually serve `https://fr24-pi.tail411754.ts.net/tar1090/` for Dad.
+- tar1090 is available locally at `/tar1090/` and on `http://127.0.0.1:8504/`.
+- Tailscale serves `https://fr24-pi.tail411754.ts.net/tar1090/` by proxying the path to `http://127.0.0.1:8504/`.
+- The current FR24 root and custom `/map/` remain available as fallbacks.
 
 ## Secrets and sensitive files
 
 - `/etc/flightmap.env` contains the MapTiler key and is owned by root.
 - `/etc/fr24feed.ini` contains the FR24 feeder key.
 - Never commit secrets, `.env` contents, or runtime database files to the repository.
-
